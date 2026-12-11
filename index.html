@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Promise Everything: a presidency game for PC, coming soon on Steam</title>
+<meta name="description" content="You won. Now every promise you made is a bill on your desk. A presidency game for PC, coming soon on Steam.">
+<meta property="og:image" content="img/president_desk.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1b2e;--navy2:#13253b;--cream:#f8f7f1;--paper:#efece2;--yellow:#f6ed76;--brass:#c9a227;--ox:#9b1c20;--steam:#1b2838;--steam2:#66c0f4;--serif:'Instrument Serif',Georgia,serif;--sans:'Arimo',-apple-system,'Segoe UI',sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--navy)}
+body{background:var(--navy);color:var(--cream);font:400 18px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+.head{font-family:var(--serif);font-weight:400;text-transform:uppercase;letter-spacing:-.02em;line-height:.9}
+
+/* Buttons drawn like the game's own (Kit.STYLE: lacquer face, light top edge, dark bevel) */
+.btn{display:inline-flex;align-items:center;gap:14px;padding:15px 26px 15px 20px;background:linear-gradient(180deg,#e1c36e 0%,#d4b257 55%,#c9a64c 100%);color:#22190a;text-decoration:none;font:700 17px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;border:0;border-top:1px solid #ecd387;border-radius:8px;box-shadow:0 3px 0 #8c6e23,0 6px 14px rgba(0,0,0,.35);transition:transform .08s ease,box-shadow .08s ease,filter .15s ease}
+.btn:hover,.btn:focus-visible{filter:brightness(1.07);outline:none;box-shadow:0 3px 0 #8c6e23,0 0 0 4px rgba(236,211,135,.35),0 8px 18px rgba(0,0,0,.4)}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 #8c6e23,0 2px 6px rgba(0,0,0,.35)}
+.btn .steam-ico{width:28px;height:28px;color:#1b2838;flex:none}
+.btn--big{font-size:21px;padding:20px 34px 20px 26px}.btn--big .steam-ico{width:36px;height:36px}
+.btn--navy{background:linear-gradient(180deg,#30466d 0%,#26395c 60%,#1f3050 100%);color:#f3ead2;border-top-color:#4a6290;box-shadow:0 3px 0 #111a2b,0 6px 14px rgba(0,0,0,.35)}
+.btn--navy .steam-ico{color:#66c0f4}
+.btn--navy:active{box-shadow:0 0 0 #111a2b,0 2px 6px rgba(0,0,0,.35)}
+.btn--gold{}
+.pulse{animation:pulse 2.6s ease-out infinite}
+@keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+.on-steam{display:inline-flex;align-items:center;gap:10px;font:700 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--steam2)}
+.on-steam .steam-ico{width:22px;height:22px}
+
+/* Corner chrome: appears once scrolling starts */
+.corner{position:fixed;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:20px 34px;z-index:50;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s;pointer-events:none}
+.corner.show{opacity:1;visibility:visible;pointer-events:auto}
+.corner img{width:150px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.corner .btn{padding:11px 18px 11px 14px;font-size:14px}.corner .btn .steam-ico{width:22px;height:22px}
+
+/* Chapters: full-bleed real game frames, scroll-driven push-in */
+.chapter{position:relative;min-height:100vh;display:flex;align-items:flex-end;overflow:hidden}
+.chapter .plate{position:absolute;inset:-6%;background-size:cover;background-position:center;transform:scale(calc(1.18 - var(--p,0) * .16)) translate3d(0,calc(var(--p,0) * -3%),0);will-change:transform}
+.chapter::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,27,46,.0) 30%,rgba(13,27,46,.78) 72%,rgba(13,27,46,.95) 100%);pointer-events:none}
+.chapter .copy{position:relative;z-index:2;max-width:1180px;width:100%;margin:0 auto;padding:0 40px 10vh}
+.chapter .copy p{max-width:36em;font-size:19px}
+.chapter .copy p+p{margin-top:.8em}
+.chapter h2{font-size:clamp(46px,min(7vw,11dvh),110px);margin-bottom:22px;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.chapter.right .copy{text-align:right}.chapter.right .copy p{margin-left:auto}
+
+/* Cover */
+.cover{min-height:100vh;align-items:center}
+.cover .plate{transform:scale(calc(1.06 + var(--p,0) * .3)) translate3d(0,calc(var(--p,0) * 6%),0)}
+.cover::after{background:radial-gradient(ellipse at 30% 55%,rgba(13,27,46,.86) 0%,rgba(13,27,46,.55) 45%,rgba(13,27,46,.15) 80%)}
+.cover .copy{padding-bottom:0;transform:translate3d(0,calc(var(--p,0) * -18vh),0);opacity:calc(1 - var(--p,0) * 1.6)}
+.cover h1{font-size:clamp(64px,min(12vw,19dvh),190px);line-height:.84;margin:18px 0 22px}
+.cover h1 em{display:block;font-style:italic;text-transform:none;color:var(--yellow);font-size:.52em;line-height:1.05;margin-top:12px}
+.cover .lede{font-size:21px;max-width:30em;margin-bottom:34px}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:18px 26px}
+.ghost{color:var(--cream);font:700 14px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;border-bottom:2px solid var(--yellow);padding-bottom:6px}
+
+/* Breaking bar */
+.ticker{background:var(--ox);overflow:hidden;white-space:nowrap;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(0,0,0,.35)}
+.ticker-track{display:inline-flex;animation:tick 40s linear infinite}
+.ticker span{font:700 15px/52px var(--sans);letter-spacing:.08em;text-transform:uppercase;padding-right:56px}
+.ticker b{color:var(--yellow);margin-right:12px}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* Front page */
+.paper{background:var(--navy);padding:110px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 40px}
+.front{border-top:3px double var(--cream);border-bottom:3px double var(--cream);padding:22px 0}
+.mast{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px;border-bottom:1px solid #24384f}
+.mast .head{font-size:clamp(40px,5vw,72px)}
+.mast small{font:700 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+.stories{display:grid;grid-template-columns:repeat(6,1fr)}
+.story{padding:24px 22px 10px;border-right:1px solid #24384f;opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.story.in{opacity:1;transform:none}
+.story:nth-child(1),.story:nth-child(2){grid-column:span 3}.story:nth-child(2){border-right:0}
+.story:nth-child(n+3){grid-column:span 2;border-top:1px solid #24384f}.story:last-child{border-right:0}
+.story h3{font-size:clamp(28px,2.6vw,40px);margin-bottom:12px}
+.story:nth-child(-n+2) h3{font-size:clamp(36px,3.6vw,54px)}
+.story q{display:block;font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.3}
+.story .who{font-size:13px;opacity:.7;margin-top:10px}
+.front-foot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin-top:34px}
+
+/* Film strip */
+.strip-band{background:#08121f;padding:90px 0;overflow:hidden}
+.strip-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:34px}
+.strip-head h2{font-size:clamp(42px,5vw,76px)}
+.strip{display:flex;gap:22px;width:max-content;transform:translate3d(calc(var(--p,0) * -38vw),0,0);will-change:transform;padding-left:40px}
+.strip figure{width:min(46vw,640px);flex:none}
+.strip img{border:1px solid #24384f}
+.strip figcaption{font:700 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;margin-top:14px;color:var(--brass)}
+
+/* Civics */
+.civics{background:var(--cream);color:var(--navy);padding:110px 0}
+.civics .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.civics h2{font-size:clamp(46px,5.4vw,84px);margin-bottom:22px}
+.civics p+p{margin-top:.8em}
+.civics .cta-row{margin-top:30px}
+.civics .shots{display:grid;gap:14px}
+.civics .shots img{border:1px solid #d3d0c8}
+
+/* Finale */
+.finale{min-height:100vh;align-items:center;text-align:center}
+.finale::after{background:radial-gradient(ellipse at 50% 50%,rgba(13,27,46,.55) 0%,rgba(13,27,46,.92) 75%)}
+.finale .copy{padding-bottom:0}
+.finale h2{font-size:clamp(56px,min(9vw,15dvh),150px);margin-bottom:34px}
+.finale .on-steam{margin-top:26px}
+
+footer{padding:50px 0 60px;text-align:center;font-size:14px;opacity:.85}
+footer img{width:160px;margin:0 auto 18px}
+
+@media (max-width:900px){
+ .chapter:not(.cover){display:block;min-height:0}
+ .chapter:not(.cover) .plate{position:relative;inset:auto;aspect-ratio:16/9;width:100%;transform:none!important;background-size:cover}
+ .chapter:not(.cover)::after{display:none}
+ .chapter:not(.cover) .copy{padding:28px 22px 48px}
+ .finale .plate{display:none}.finale{background:var(--navy);padding:80px 0}
+ .cover{display:block;min-height:0}
+ .cover .plate{position:relative;inset:auto;aspect-ratio:16/9;width:100%;transform:none!important}
+ .cover::after{display:none}
+ .cover .copy{transform:none!important;opacity:1!important;padding:26px 22px 44px}
+ .cover h1{font-size:clamp(52px,15vw,90px)}
+
+ .wrap,.chapter .copy{padding-left:22px;padding-right:22px}
+ .chapter.right .copy{text-align:left}.chapter.right .copy p{margin-left:0}
+ .stories{grid-template-columns:1fr}.story,.story:nth-child(n){grid-column:auto;border-right:0;border-top:1px solid #24384f}
+ .civics .wrap{grid-template-columns:1fr}
+ .strip{transform:none;overflow-x:auto;width:auto;padding-right:22px}.strip figure{width:78vw}
+ .corner{padding:12px 16px}.corner img{width:110px}
+}
+@media (prefers-reduced-motion:reduce){
+ .chapter .plate,.cover .copy,.strip{transform:none!important}.cover .copy{opacity:1!important}
+ .ticker-track,.pulse{animation:none}.story{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="corner" id="corner" aria-label="Site">
+  <a href="#top"><img src="img/logo.png" alt="Promise Everything"></a>
+  <a class="btn btn--navy" href="https://store.steampowered.com/app/5774950/Promise_Everything/" target="_blank" rel="noopener"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Wishlist</span></a>
+</header>
+
+<main>
+  <section class="chapter cover" id="top">
+    <div class="plate" style="background-image:url(img/president_desk.jpg)"></div>
+    <div class="copy">
+      <span class="on-steam"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>Coming soon on Steam</span>
+      <h1 class="head">Promise everything.<em>Then try to pay for it.</em></h1>
+      <p class="lede">You won. The crowd is still chanting your name, and every promise you made to get here has just landed on your desk as a bill.</p>
+      <div class="cta-row"><a class="btn btn--big pulse" href="https://store.steampowered.com/app/5774950/Promise_Everything/" target="_blank" rel="noopener"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Wishlist on Steam</span></a><a class="ghost" href="#civics">Play the free demo</a></div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-label="Breaking news"><div class="ticker-track">
+    <span><b>Breaking</b>New President discovers the budget</span><span><b>Breaking</b>Senate "open to talks," refuses to talk</span><span><b>Breaking</b>Rally crowd demands everything, again</span><span><b>Breaking</b>Markets open in eleven hours</span>
+    <span><b>Breaking</b>New President discovers the budget</span><span><b>Breaking</b>Senate "open to talks," refuses to talk</span><span><b>Breaking</b>Rally crowd demands everything, again</span><span><b>Breaking</b>Markets open in eleven hours</span>
+  </div></div>
+
+  <section class="chapter" id="game">
+    <div class="plate" style="background-image:url(img/decision.jpg)"></div>
+    <div class="copy">
+      <h2 class="head">Every answer makes somebody furious</h2>
+      <p>Farmers, senators, generals and a civics class from Erie walk into the Oval Office one after another, each with a problem and two or three bad answers.</p>
+      <p>You see exactly who wins and who loses before you choose. Some answers come back years later, right when you thought you were safe.</p>
+    </div>
+  </section>
+
+  <section class="paper">
+    <div class="wrap">
+      <div class="front">
+        <div class="mast"><span class="head">The Morning Paper</span><small>Late edition</small></div>
+        <div class="stories">
+          <article class="story"><h3 class="head">The Bank Run</h3><q>Cardinal Trust in Charlotte lost forty billion dollars in deposits in thirty-six hours. Markets open in eleven hours, Mr. President.</q><p class="who">The Chair of the Federal Reserve</p></article>
+          <article class="story"><h3 class="head">Standoff at Sea</h3><q>This isn't a war, Mr. President. It's a question. They want to see how you answer it.</q><p class="who">The Chairman of the Joint Chiefs</p></article>
+          <article class="story"><h3 class="head">Hurricane Season</h3><q>If I'm right, nobody will remember I asked. If I'm wrong, they'll remember I didn't.</q><p class="who">The FEMA Director</p></article>
+          <article class="story"><h3 class="head">The Reporter in Cell Nine</h3><q>He's a reporter. Saying things is the whole point of him. Will you say his name?</q><p class="who">His wife</p></article>
+          <article class="story"><h3 class="head">The Reactor at Calloway Point</h3><q>Six hundred jobs. My high school gets its football team back if you say yes.</q><p class="who">The mayor of a small Wisconsin town</p></article>
+        </div>
+      </div>
+      <div class="front-foot"><p>Each one plays out across your term, and how it ends depends on what you did when it started.</p><a class="btn btn--gold" href="https://store.steampowered.com/app/5774950/Promise_Everything/" target="_blank" rel="noopener"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Wishlist on Steam</span></a></div>
+    </div>
+  </section>
+
+  <section class="chapter right" id="trail">
+    <div class="plate" style="background-image:url(img/rally_georgia.jpg)"></div>
+    <div class="copy">
+      <h2 class="head">Out on the trail</h2>
+      <p>Fly into the swing states. A local speaker fires up the crowd and shouts you onto the stage, then it is your speech: pick what that state wants to hear, and keep going when the heckler starts.</p>
+      <p>The next morning, cable news, social media and the papers tell you how it went.</p>
+    </div>
+  </section>
+
+  <section class="strip-band" id="strip">
+    <div class="wrap strip-head"><h2 class="head">Then they come for you</h2><a class="btn" href="https://store.steampowered.com/app/5774950/Promise_Everything/" target="_blank" rel="noopener"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Wishlist on Steam</span></a></div>
+    <div class="strip">
+      <figure><img src="img/debate.jpg" width="1200" height="675" alt="A live debate with the rival" loading="lazy"><figcaption>The live debate</figcaption></figure>
+      <figure><img src="img/situation_room.jpg" width="1200" height="675" alt="The Situation Room at 3 a.m." loading="lazy"><figcaption>The 3 a.m. call</figcaption></figure>
+      <figure><img src="img/state_of_the_union.jpg" width="1200" height="675" alt="The State of the Union" loading="lazy"><figcaption>The State of the Union</figcaption></figure>
+      <figure><img src="img/enn.jpg" width="1200" height="675" alt="Breaking news on ENN" loading="lazy"><figcaption>The morning after</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="chapter" id="house">
+    <div class="plate" style="background-image:url(img/gift_gallery.jpg)"></div>
+    <div class="copy">
+      <h2 class="head">Walk the White House</h2>
+      <p>When the day is done, step out of the Oval Office and walk the house yourself: the Cross Hall, the East Room, the Blue Room, the Rose Garden and the new East Wing ballroom. Wander alone, or show a group of visitors around.</p>
+      <p>Downstairs, the Gift Gallery keeps every present foreign governments send you, in glass cases, with the card that came with it.</p>
+    </div>
+  </section>
+
+  <section class="civics" id="civics">
+    <div class="wrap">
+      <div>
+        <span class="on-steam" style="color:#1f3a52"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>Free on Steam</span>
+        <h2 class="head" style="margin-top:16px">The Civics Library</h2>
+        <p>How does a bill really become law? What can a President actually do? Plain-English answers on how the U.S. government works, and a practice test for the citizenship civics exam.</p>
+        <p>It is the reading room inside the game, and the free demo opens it on its own.</p>
+        <div class="cta-row"><a class="btn btn--navy" href="https://store.steampowered.com/app/5776540/" target="_blank" rel="noopener"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Play the free demo</span></a></div>
+      </div>
+      <div class="shots"><img src="img/civics_shelf.jpg" width="1200" height="675" alt="The Civics Library shelf" loading="lazy"><img src="img/civics_test.jpg" width="1200" height="675" alt="The citizenship practice test" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section class="chapter finale" id="finale">
+    <div class="plate" style="background-image:url(img/hero_pan.jpg)"></div>
+    <div class="copy">
+      <h2 class="head">Your term starts on Steam.</h2>
+      <a class="btn btn--big btn--gold pulse" href="https://store.steampowered.com/app/5774950/Promise_Everything/" target="_blank" rel="noopener"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Wishlist on Steam</span></a>
+      <div><span class="on-steam"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>Wishlist now and Steam tells you the day it launches</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <img src="img/logo.png" alt="Promise Everything">
+  <p>© 2026 Valtr0n Games. Every person and outlet in the game is fictional. Steam and the Steam logo are trademarks of Valve Corporation.</p>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var corner = document.getElementById('corner');
+  var movers = [].slice.call(document.querySelectorAll('.chapter, .strip-band'));
+  var strip = document.querySelector('.strip');
+  function frame(){
+    var vh = window.innerHeight;
+    corner.classList.toggle('show', window.scrollY > vh * 0.35);
+    if (reduced) return;
+    movers.forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if (r.bottom < -vh || r.top > vh * 2) return;
+      var p = el.id === 'top' ? Math.min(1, Math.max(0, -r.top / r.height)) : Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+      var target = el.classList.contains('strip-band') ? strip : el;
+      target.style.setProperty('--p', p.toFixed(4));
+    });
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(function(){ ticking = false; frame(); }); } }, {passive:true});
+  window.addEventListener('resize', frame);
+  frame();
+  if ('IntersectionObserver' in window && !reduced) {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e, i){ if(e.isIntersecting){ setTimeout(function(){ e.target.classList.add('in'); }, i * 120); io.unobserve(e.target); } }); }, {threshold:.2});
+    document.querySelectorAll('.story').forEach(function(s){ io.observe(s); });
+  } else { document.querySelectorAll('.story').forEach(function(s){ s.classList.add('in'); }); }
+})();
+</script>
+</body>
+</html>
