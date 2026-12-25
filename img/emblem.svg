@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4dd93"/><stop offset="0.45" stop-color="#d2ab52"/><stop offset="1" stop-color="#8a6722"/></linearGradient>
+ <radialGradient id="navy" cx="0.5" cy="0.38" r="0.62"><stop offset="0" stop-color="#2a3e66"/><stop offset="1" stop-color="#132040"/></radialGradient>
+</defs>
+<circle cx="256" cy="256" r="252" fill="url(#gold)"/>
+<circle cx="256" cy="256" r="214" fill="url(#navy)"/>
+<polygon points="256.00,266.00 215.44,210.18 256.00,94.00" fill="#f8e29c"/><polygon points="256.00,266.00 256.00,94.00 296.56,210.18" fill="#c09540"/><polygon points="256.00,266.00 296.56,210.18 419.58,212.85" fill="#f8e29c"/><polygon points="256.00,266.00 419.58,212.85 321.62,287.32" fill="#c09540"/><polygon points="256.00,266.00 321.62,287.32 357.10,405.15" fill="#f8e29c"/><polygon points="256.00,266.00 357.10,405.15 256.00,335.00" fill="#c09540"/><polygon points="256.00,266.00 256.00,335.00 154.90,405.15" fill="#f8e29c"/><polygon points="256.00,266.00 154.90,405.15 190.38,287.32" fill="#c09540"/><polygon points="256.00,266.00 190.38,287.32 92.42,212.85" fill="#f8e29c"/><polygon points="256.00,266.00 92.42,212.85 215.44,210.18" fill="#c09540"/><polygon points="256.00,94.00 296.56,210.18 419.58,212.85 321.62,287.32 357.10,405.15 256.00,335.00 154.90,405.15 190.38,287.32 92.42,212.85 215.44,210.18" fill="none" stroke="#7a5c1c" stroke-width="6.0" stroke-linejoin="round"/>
+</svg>
