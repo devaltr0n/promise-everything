@@ -1,275 +1,426 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Promise Everything: a presidency game for PC, coming soon on Steam</title>
-<meta name="description" content="You won. Now every promise you made is a bill on your desk. A presidency game for PC, coming soon on Steam.">
-<meta property="og:image" content="img/president_desk.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<style>
-:root{--navy:#0d1b2e;--navy2:#13253b;--cream:#f8f7f1;--paper:#efece2;--yellow:#f6ed76;--brass:#c9a227;--ox:#9b1c20;--steam:#1b2838;--steam2:#66c0f4;--serif:'Instrument Serif',Georgia,serif;--sans:'Arimo',-apple-system,'Segoe UI',sans-serif}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--navy)}
-body{background:var(--navy);color:var(--cream);font:400 18px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{display:block;max-width:100%;height:auto}
-a{color:inherit}
-.head{font-family:var(--serif);font-weight:400;text-transform:uppercase;letter-spacing:-.02em;line-height:.9}
-
-/* Buttons drawn like the game's own (Kit.STYLE: lacquer face, light top edge, dark bevel) */
-.btn{display:inline-flex;align-items:center;gap:14px;padding:15px 26px 15px 20px;background:linear-gradient(180deg,#e1c36e 0%,#d4b257 55%,#c9a64c 100%);color:#22190a;text-decoration:none;font:700 17px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;border:0;border-top:1px solid #ecd387;border-radius:8px;box-shadow:0 3px 0 #8c6e23,0 6px 14px rgba(0,0,0,.35);transition:transform .08s ease,box-shadow .08s ease,filter .15s ease}
-.btn:hover,.btn:focus-visible{filter:brightness(1.07);outline:none;box-shadow:0 3px 0 #8c6e23,0 0 0 4px rgba(236,211,135,.35),0 8px 18px rgba(0,0,0,.4)}
-.btn:active{transform:translateY(3px);box-shadow:0 0 0 #8c6e23,0 2px 6px rgba(0,0,0,.35)}
-.btn .steam-ico{width:28px;height:28px;color:#1b2838;flex:none}
-.btn--big{font-size:21px;padding:20px 34px 20px 26px}.btn--big .steam-ico{width:36px;height:36px}
-.btn--navy{background:linear-gradient(180deg,#30466d 0%,#26395c 60%,#1f3050 100%);color:#f3ead2;border-top-color:#4a6290;box-shadow:0 3px 0 #111a2b,0 6px 14px rgba(0,0,0,.35)}
-.btn--navy .steam-ico{color:#66c0f4}
-.btn--navy:active{box-shadow:0 0 0 #111a2b,0 2px 6px rgba(0,0,0,.35)}
-.btn--gold{}
-.pulse{animation:pulse 2.6s ease-out infinite}
-@keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
-.on-steam{display:inline-flex;align-items:center;gap:10px;font:700 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--steam2)}
-.on-steam .steam-ico{width:22px;height:22px}
-
-/* Corner chrome: appears once scrolling starts */
-.corner{position:fixed;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:20px 34px;z-index:50;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s;pointer-events:none}
-.corner.show{opacity:1;visibility:visible;pointer-events:auto}
-.corner img{width:150px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
-.corner .btn{padding:11px 18px 11px 14px;font-size:14px}.corner .btn .steam-ico{width:22px;height:22px}
-
-/* Chapters: full-bleed real game frames, scroll-driven push-in */
-.chapter{position:relative;min-height:100vh;display:flex;align-items:flex-end;overflow:hidden}
-.chapter .plate{position:absolute;inset:-6%;background-size:cover;background-position:center;transform:scale(calc(1.18 - var(--p,0) * .16)) translate3d(0,calc(var(--p,0) * -3%),0);will-change:transform}
-.chapter::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,27,46,.0) 30%,rgba(13,27,46,.78) 72%,rgba(13,27,46,.95) 100%);pointer-events:none}
-.chapter .copy{position:relative;z-index:2;max-width:1180px;width:100%;margin:0 auto;padding:0 40px 10vh}
-.chapter .copy p{max-width:36em;font-size:19px}
-.chapter .copy p+p{margin-top:.8em}
-.chapter h2{font-size:clamp(46px,min(7vw,11dvh),110px);margin-bottom:22px;text-shadow:0 2px 30px rgba(0,0,0,.35)}
-.chapter.right .copy{text-align:right}.chapter.right .copy p{margin-left:auto}
-
-/* Cover */
-.cover{min-height:100vh;align-items:center}
-.cover .plate{transform:scale(calc(1.06 + var(--p,0) * .3)) translate3d(0,calc(var(--p,0) * 6%),0)}
-.cover::after{background:radial-gradient(ellipse at 30% 55%,rgba(13,27,46,.86) 0%,rgba(13,27,46,.55) 45%,rgba(13,27,46,.15) 80%)}
-.cover .copy{padding-bottom:0;transform:translate3d(0,calc(var(--p,0) * -18vh),0);opacity:calc(1 - var(--p,0) * 1.6)}
-.cover h1{font-size:clamp(64px,min(12vw,19dvh),190px);line-height:.84;margin:18px 0 22px}
-.cover h1 em{display:block;font-style:italic;text-transform:none;color:var(--yellow);font-size:.52em;line-height:1.05;margin-top:12px}
-.cover .lede{font-size:21px;max-width:30em;margin-bottom:34px}
-.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:18px 26px}
-.ghost{color:var(--cream);font:700 14px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;border-bottom:2px solid var(--yellow);padding-bottom:6px}
-
-/* Breaking bar */
-.ticker{background:var(--ox);overflow:hidden;white-space:nowrap;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(0,0,0,.35)}
-.ticker-track{display:inline-flex;animation:tick 40s linear infinite}
-.ticker span{font:700 15px/52px var(--sans);letter-spacing:.08em;text-transform:uppercase;padding-right:56px}
-.ticker b{color:var(--yellow);margin-right:12px}
-@keyframes tick{to{transform:translateX(-50%)}}
-
-/* Front page */
-.paper{background:var(--navy);padding:110px 0}
-.wrap{max-width:1180px;margin:0 auto;padding:0 40px}
-.front{border-top:3px double var(--cream);border-bottom:3px double var(--cream);padding:22px 0}
-.mast{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px;border-bottom:1px solid #24384f}
-.mast .head{font-size:clamp(40px,5vw,72px)}
-.mast small{font:700 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.8}
-.stories{display:grid;grid-template-columns:repeat(6,1fr)}
-.story{padding:24px 22px 10px;border-right:1px solid #24384f;opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
-.story.in{opacity:1;transform:none}
-.story:nth-child(1),.story:nth-child(2){grid-column:span 3}.story:nth-child(2){border-right:0}
-.story:nth-child(n+3){grid-column:span 2;border-top:1px solid #24384f}.story:last-child{border-right:0}
-.story h3{font-size:clamp(28px,2.6vw,40px);margin-bottom:12px}
-.story:nth-child(-n+2) h3{font-size:clamp(36px,3.6vw,54px)}
-.story q{display:block;font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.3}
-.story .who{font-size:13px;opacity:.7;margin-top:10px}
-.front-foot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin-top:34px}
-
-/* Film strip */
-.strip-band{background:#08121f;padding:90px 0;overflow:hidden}
-.strip-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:34px}
-.strip-head h2{font-size:clamp(42px,5vw,76px)}
-.strip{display:flex;gap:22px;width:max-content;transform:translate3d(calc(var(--p,0) * -38vw),0,0);will-change:transform;padding-left:40px}
-.strip figure{width:min(46vw,640px);flex:none}
-.strip img{border:1px solid #24384f}
-.strip figcaption{font:700 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;margin-top:14px;color:var(--brass)}
-
-/* Civics */
-.civics{background:var(--cream);color:var(--navy);padding:110px 0}
-.civics .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-.civics h2{font-size:clamp(46px,5.4vw,84px);margin-bottom:22px}
-.civics p+p{margin-top:.8em}
-.civics .cta-row{margin-top:30px}
-.civics .shots{display:grid;gap:14px}
-.civics .shots img{border:1px solid #d3d0c8}
-
-/* Finale */
-.finale{min-height:100vh;align-items:center;text-align:center}
-.finale::after{background:radial-gradient(ellipse at 50% 50%,rgba(13,27,46,.55) 0%,rgba(13,27,46,.92) 75%)}
-.finale .copy{padding-bottom:0}
-.finale h2{font-size:clamp(56px,min(9vw,15dvh),150px);margin-bottom:34px}
-.finale .on-steam{margin-top:26px}
-
-footer{padding:50px 0 60px;text-align:center;font-size:14px;opacity:.85}
-footer img{width:160px;margin:0 auto 18px}
-
-@media (max-width:900px){
- .chapter:not(.cover){display:block;min-height:0}
- .chapter:not(.cover) .plate{position:relative;inset:auto;aspect-ratio:16/9;width:100%;transform:none!important;background-size:cover}
- .chapter:not(.cover)::after{display:none}
- .chapter:not(.cover) .copy{padding:28px 22px 48px}
- .finale .plate{display:none}.finale{background:var(--navy);padding:80px 0}
- .cover{display:block;min-height:0}
- .cover .plate{position:relative;inset:auto;aspect-ratio:16/9;width:100%;transform:none!important}
- .cover::after{display:none}
- .cover .copy{transform:none!important;opacity:1!important;padding:26px 22px 44px}
- .cover h1{font-size:clamp(52px,15vw,90px)}
-
- .wrap,.chapter .copy{padding-left:22px;padding-right:22px}
- .chapter.right .copy{text-align:left}.chapter.right .copy p{margin-left:0}
- .stories{grid-template-columns:1fr}.story,.story:nth-child(n){grid-column:auto;border-right:0;border-top:1px solid #24384f}
- .civics .wrap{grid-template-columns:1fr}
- .strip{transform:none;overflow-x:auto;width:auto;padding-right:22px}.strip figure{width:78vw}
- .corner{padding:12px 16px}.corner img{width:110px}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promise Everything: a PC game about being President, out now on Steam</title>
+<meta name="description" content="You said yes to everyone and won. Now try to pay for it. Promise Everything is a PC game about being President. Out now on Steam.">
+<meta name="theme-color" content="#0b0e15">
+<link rel="canonical" href="https://devaltr0n.github.io/promise-everything/">
+<link rel="icon" href="img/emblem.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Promise Everything">
+<meta property="og:title" content="Promise Everything. Then try to pay for it.">
+<meta property="og:description" content="A PC game about being President. You said yes to everyone. Here is the bill. Out now on Steam.">
+<meta property="og:url" content="https://devaltr0n.github.io/promise-everything/">
+<meta property="og:image" content="https://devaltr0n.github.io/promise-everything/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A paper receipt reads Promise Everything, then try to pay for it. Beside it an unsmiling President raises a hand. Half the wall behind him is blue, half is red.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/barlow.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+(function (d) {
+  var h = d.documentElement, s = Math.random() < .5 ? 'd' : 'r', m = matchMedia('(max-width:900px)').matches, l = d.createElement('link'), p = 'img/wall-' + s;
+  h.className = 'js'; h.dataset.side = h.dataset.start = s;
+  l.rel = 'preload'; l.as = 'image'; l.type = 'image/avif';
+  l.imageSrcset = m ? p + '-m-860.avif 860w, ' + p + '-m-1480.avif 1480w' : p + '-1280.avif 1280w, ' + p + '-1536.avif 1536w, ' + p + '-1920.avif 1920w';
+  l.imageSizes = '100vw'; d.head.appendChild(l);
+  setTimeout(function () { if (!window.receiptReady) { h.className = ''; } }, 6000);
+})(document);
+</script>
+<link rel="stylesheet" href="style.css">
+<script src="receipt.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Promise Everything",
+  "description": "A PC game about being President after you said yes to everyone. Every promise needs a law, every law has a price, and somebody hates it.",
+  "url": "https://devaltr0n.github.io/promise-everything/",
+  "image": "https://devaltr0n.github.io/promise-everything/img/share.jpg",
+  "sameAs": "https://store.steampowered.com/app/5774950/Promise_Everything/",
+  "genre": ["Strategy", "Simulation"],
+  "gamePlatform": "PC",
+  "operatingSystem": "Windows 10 or later, 64-bit",
+  "applicationCategory": "Game",
+  "playMode": "SinglePlayer",
+  "inLanguage": "en",
+  "author": { "@type": "Organization", "name": "Valtr0n Games" },
+  "publisher": { "@type": "Organization", "name": "Valtr0n Games" }
 }
-@media (prefers-reduced-motion:reduce){
- .chapter .plate,.cover .copy,.strip{transform:none!important}.cover .copy{opacity:1!important}
- .ticker-track,.pulse{animation:none}.story{opacity:1;transform:none;transition:none}
-}
-</style>
+</script>
 </head>
 <body>
-
-<header class="corner" id="corner" aria-label="Site">
-  <a href="#top"><img src="img/logo.png" alt="Promise Everything"></a>
-  <a class="btn btn--navy" href="https://store.steampowered.com/app/5774950/Promise_Everything/" target="_blank" rel="noopener"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Wishlist</span></a>
-</header>
+<a class="skip" href="#bill">Skip the rally</a>
+<a class="steam fixed" href="https://store.steampowered.com/app/5774950/Promise_Everything/"><span>Out now on</span> <img src="img/steam-logo.svg" width="255" height="78" alt="Steam"></a>
+<p class="sr" id="live" role="status"></p>
 
 <main>
-  <section class="chapter cover" id="top">
-    <div class="plate" style="background-image:url(img/cover.jpg)"></div>
-    <div class="copy">
-      <span class="on-steam"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>Coming soon on Steam</span>
-      <h1 class="head">Promise everything.<em>Then try to pay for it.</em></h1>
-      <p class="lede">You won. The crowd is still chanting your name, and every promise you made to get here has just landed on your desk as a bill.</p>
-      <div class="cta-row"><a class="btn btn--big pulse" href="https://store.steampowered.com/app/5774950/Promise_Everything/" target="_blank" rel="noopener"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Wishlist on Steam</span></a><a class="ghost" href="#civics">Play the free demo</a></div>
-    </div>
-  </section>
 
-  <div class="ticker" aria-label="Breaking news"><div class="ticker-track">
-    <span><b>Breaking</b>New President discovers the budget</span><span><b>Breaking</b>Senate "open to talks," refuses to talk</span><span><b>Breaking</b>Rally crowd demands everything, again</span><span><b>Breaking</b>Markets open in eleven hours</span>
-    <span><b>Breaking</b>New President discovers the budget</span><span><b>Breaking</b>Senate "open to talks," refuses to talk</span><span><b>Breaking</b>Rally crowd demands everything, again</span><span><b>Breaking</b>Markets open in eleven hours</span>
+<section class="rally" id="top" aria-labelledby="title">
+  <div class="wall">
+    <picture class="side-d">
+      <source media="(max-width:900px)" type="image/avif" srcset="img/wall-d-m-860.avif 860w, img/wall-d-m-1480.avif 1480w" sizes="100vw">
+      <source media="(max-width:900px)" srcset="img/wall-d-m-860.jpg 860w, img/wall-d-m-1480.jpg 1480w" sizes="100vw">
+      <source type="image/avif" srcset="img/wall-d-1280.avif 1280w, img/wall-d-1536.avif 1536w, img/wall-d-1920.avif 1920w" sizes="100vw">
+      <img src="img/wall-d-1920.jpg" srcset="img/wall-d-1280.jpg 1280w, img/wall-d-1536.jpg 1536w, img/wall-d-1920.jpg 1920w" sizes="100vw" width="1920" height="1080" loading="lazy" alt="The President, gray-haired, in a dark suit and unsmiling, raises a hand on a rally stage in Ohio. The wall behind him says Democrats.">
+    </picture>
+    <picture class="side-r">
+      <source media="(max-width:900px)" type="image/avif" srcset="img/wall-r-m-860.avif 860w, img/wall-r-m-1480.avif 1480w" sizes="100vw">
+      <source media="(max-width:900px)" srcset="img/wall-r-m-860.jpg 860w, img/wall-r-m-1480.jpg 1480w" sizes="100vw">
+      <source type="image/avif" srcset="img/wall-r-1280.avif 1280w, img/wall-r-1536.avif 1536w, img/wall-r-1920.avif 1920w" sizes="100vw">
+      <img src="img/wall-r-1920.jpg" srcset="img/wall-r-1280.jpg 1280w, img/wall-r-1536.jpg 1536w, img/wall-r-1920.jpg 1920w" sizes="100vw" width="1920" height="1080" loading="lazy" alt="The same man on the same stage, the same raised hand. The wall behind him says Republicans.">
+    </picture>
+  </div>
+
+  <header class="letterhead">
+    <img class="star" src="img/emblem.svg" width="46" height="46" alt="">
+    <h1 id="title">Promise <span>Everything</span></h1>
+    <p class="tag">Then try to pay for it.</p>
+    <p class="what">A PC game about being President.</p>
+  </header>
+
+  <div class="floor">
+    <div class="cc">
+      <p class="say"><span class="demo">They held up what they wanted. He said yes.</span><span class="live" id="say">They are holding up what they want. Say yes.</span></p>
+      <p class="who live"><span id="who">Tap a sign. Any side. As many as you like.</span></p>
+    </div>
+    <ul class="signs" id="signs" aria-label="Campaign promises, from both sides">
+      <li class="d" data-id="health"><span>Healthcare you can’t lose</span></li>
+      <li class="r" data-id="tax"><span>A tax cut for everyone</span></li>
+      <li class="d inv" data-id="kids"><span>A check for every kid</span></li>
+      <li class="r inv" data-id="schools"><span>Parents run the schools</span></li>
+      <li class="r inv" data-id="border"><span>A border with a door</span></li>
+      <li class="d inv" data-id="homes"><span>Millions of new homes</span></li>
+      <li class="r" data-id="factories"><span>Bring the factories home</span></li>
+      <li class="d" data-id="corp"><span>Make the big outfits pay</span></li>
+    </ul>
+  </div>
+
+  <div class="printed">
+    <ol class="lines demo" aria-label="What he promised">
+      <li><span>Public option</span><b>$490B</b></li>
+      <li><span>Across-the-board tax cut</span><b>$770B</b></li>
+      <li><span>$250 a month per child</span><b>$245B</b></li>
+      <li><span>School vouchers for all</span><b>$210B</b></li>
+      <li><span>Public housing build-out</span><b>$385B</b></li>
+      <li><span>Border surge</span><b>$105B</b></li>
+      <li><span>Corporate tax, 28%</span><b>−$184B</b></li>
+      <li><span>10% tariff on imports</span><b>−$210B</b></li>
+    </ol>
+    <ol class="lines live" id="lines" aria-label="What you have promised"><li class="none"><span>No promises yet.</span></li></ol>
+    <p class="sum"><span class="sum-l" id="total-l">New bills, every year</span> <strong class="demo">$1.8 trillion</strong><strong class="live" id="total">$0</strong></p>
+    <a class="brass-btn" id="win" href="#bill">Win the election</a>
+  </div>
+
+  <div class="crowd" aria-hidden="true"></div>
+</section>
+
+<div class="ledger">
+
+<section class="chapter bill" id="bill" aria-labelledby="h-bill" tabindex="-1">
+  <div class="slip-col"><div class="onpaper">
+    <p class="slip-no">Oval Office, day one</p>
+    <h3 class="big">The bill</h3>
+    <p class="note" id="billnote">He said yes to all of it.</p>
+    <dl class="rows">
+      <div><dt>Deficit you inherit</dt><dd>6.2%</dd></div>
+      <div><dt>Your promises</dt><dd id="r-add">+5.2%</dd></div>
+      <div class="hot"><dt>Deficit now</dt><dd id="r-def">11.4%</dd></div>
+    </dl>
+    <p class="stamp" id="stamp" data-w="Alarming">Alarming</p>
+    <p class="fine">Share of the whole economy, per year. Over 9% the game calls it alarming.</p>
+    <div id="law-senate">
+      <h4>Needs 50 votes</h4>
+      <ul class="lines"><li><span>Public option</span></li><li><span>Across-the-board tax cut</span></li><li><span>School vouchers for all</span></li><li><span>Public housing build-out</span></li></ul>
+    </div>
+    <div id="law-pen">
+      <h4>You can sign it yourself</h4>
+      <ul class="lines"><li><span>$250 a month per child</span></li><li><span>Border surge</span></li><li><span>Corporate tax, 28%</span></li><li><span>10% tariff on imports</span></li></ul>
+    </div>
+    <hr>
+    <dl class="rows owed">
+      <div><dt>Owed on day one</dt><dd>$35.7T</dd></div>
+      <div><dt>Added in a year, at this rate</dt><dd id="r-year">$4.0T</dd></div>
+    </dl>
+    <p class="verdict">Owe more than 220% of the economy and the game is over.</p>
+    <p class="fine">On standard difficulty. Prices from the game’s own budget. This assumes nothing else goes wrong. Something else goes wrong.</p>
+    <div class="sign js-only">
+      <div class="pad" id="pad"><canvas id="ink" aria-hidden="true"></canvas><i aria-hidden="true">X</i></div>
+      <p class="sign-foot"><span id="signnote">Sign here.</span> <button type="button" class="plain" id="autosign">Sign it for me</button></p>
+    </div>
   </div></div>
 
-  <section class="chapter" id="game">
-    <div class="plate" style="background-image:url(img/decision.jpg)"></div>
-    <div class="copy">
-      <h2 class="head">Every answer makes somebody furious</h2>
-      <p>Farmers, senators, generals and a civics class from Erie walk into the Oval Office one after another, each with a problem and two or three bad answers.</p>
-      <p>You see exactly who wins and who loses before you choose. Some answers come back years later, right when you thought you were safe.</p>
+  <div class="scene">
+    <h2 class="brass" id="h-bill"><picture>
+      <source type="image/avif" srcset="img/brass-yes-760.avif 760w, img/brass-yes-1500.avif 1500w" sizes="(max-width:900px) 100vw, 54vw">
+      <img src="img/brass-yes-1500.jpg" srcset="img/brass-yes-760.jpg 760w, img/brass-yes-1500.jpg 1500w" sizes="(max-width:900px) 100vw, 54vw" width="1500" height="628" loading="lazy" alt="You said yes to everyone.">
+    </picture></h2>
+    <figure class="plate night">
+      <picture>
+        <source media="(max-width:599px)" type="image/avif" srcset="img/night-tall.avif" width="780" height="782">
+        <source media="(max-width:599px)" srcset="img/night-tall.jpg" width="780" height="782">
+        <source type="image/avif" srcset="img/night-900.avif 900w, img/night-1572.avif 1572w" sizes="(max-width:900px) 100vw, 86vw">
+        <img src="img/night-1572.jpg" srcset="img/night-900.jpg 900w, img/night-1572.jpg 1572w" sizes="(max-width:900px) 100vw, 86vw" width="1572" height="757" loading="lazy" alt="The same man, alone at his desk in the Oval Office at dusk, hands folded, looking straight at you.">
+      </picture>
+    </figure>
+    <div class="words">
+      <p class="lead">Then you won. The crowd went home. The bill did not.</p>
+      <p>The game starts here. It is 2029 and you are the President, Democrat or Republican, one quarter of a year at a time, for up to two terms. Every promise needs a law, every law has a price, and somebody hates it.</p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="paper">
-    <div class="wrap">
-      <div class="front">
-        <div class="mast"><span class="head">The Morning Paper</span><small>Late edition</small></div>
-        <div class="stories">
-          <article class="story"><h3 class="head">The Bank Run</h3><q>Cardinal Trust in Charlotte lost forty billion dollars in deposits in thirty-six hours. Markets open in eleven hours, Mr. President.</q><p class="who">The Chair of the Federal Reserve</p></article>
-          <article class="story"><h3 class="head">Standoff at Sea</h3><q>This isn't a war, Mr. President. It's a question. They want to see how you answer it.</q><p class="who">The Chairman of the Joint Chiefs</p></article>
-          <article class="story"><h3 class="head">Hurricane Season</h3><q>If I'm right, nobody will remember I asked. If I'm wrong, they'll remember I didn't.</q><p class="who">The FEMA Director</p></article>
-          <article class="story"><h3 class="head">The Reporter in Cell Nine</h3><q>He's a reporter. Saying things is the whole point of him. Will you say his name?</q><p class="who">His wife</p></article>
-          <article class="story"><h3 class="head">The Reactor at Calloway Point</h3><q>Six hundred jobs. My high school gets its football team back if you say yes.</q><p class="who">The mayor of a small Wisconsin town</p></article>
+<section class="chapter desk" id="desk" aria-labelledby="h-desk">
+  <div class="slip-col"><div class="onpaper">
+    <p class="slip-no">Oval Office, any Tuesday</p>
+    <h3 class="big">Visitors</h3>
+    <p class="note">500+ events. Senators, CEOs, and people with receipts.</p>
+    <div class="lam" id="lam">
+      <p class="lam-h">Brought by Walt Kerrigan</p>
+      <dl class="rows">
+        <div><dt>Ground chuck</dt><dd>11.40</dd></div>
+        <div><dt>Coffee</dt><dd>16.00</dd></div>
+        <div><dt>“Sixteen.”</dt><dd></dd></div>
+      </dl>
+    </div>
+    <div class="board" id="board" hidden><span id="board-n">11</span></div>
+    <h4>Your answers so far</h4>
+    <ol class="lines answers" id="answers"><li><span>Raise for seniors</span><b>$245B</b></li></ol>
+  </div></div>
+
+  <div class="scene">
+    <h2 class="brass" id="h-desk"><picture>
+      <source type="image/avif" srcset="img/brass-lose-760.avif 760w, img/brass-lose-1500.avif 1500w" sizes="(max-width:900px) 100vw, 42vw">
+      <img src="img/brass-lose-1500.jpg" srcset="img/brass-lose-760.jpg 760w, img/brass-lose-1500.jpg 1500w" sizes="(max-width:900px) 100vw, 42vw" width="1500" height="725" loading="lazy" alt="Pick who loses.">
+    </picture></h2>
+    <div class="visit" id="visit">
+      <figure class="plate day" id="pic-walt">
+        <picture>
+          <source type="image/avif" srcset="img/day-900.avif 900w, img/day-1360.avif 1360w" sizes="(max-width:900px) 100vw, 76vw">
+          <img src="img/day-1360.jpg" srcset="img/day-900.jpg 900w, img/day-1360.jpg 1360w" sizes="(max-width:900px) 100vw, 76vw" width="1360" height="670" loading="lazy" alt="The Oval Office by day. The President sits at his desk. Outside the window people stand at the fence with signs.">
+        </picture>
+      </figure>
+      <figure class="plate day office" id="pic-dana" hidden>
+        <picture>
+          <source type="image/avif" srcset="img/office-622.avif">
+          <img src="img/office-622.jpg" width="622" height="607" loading="lazy" alt="Dana Okafor, the chief of staff, stands in the Oval Office, looks to the side and waits.">
+        </picture>
+      </figure>
+
+      <article class="event" id="event" aria-labelledby="ev-title">
+        <div class="ev-head">
+          <p class="ev-who" id="ev-who">Walt Kerrigan, 77, retired machinist, Sarasota</p>
+          <h3 id="ev-title" tabindex="-1">The Laminated Receipt</h3>
+          <fieldset class="party" id="party" hidden>
+            <legend>You are a</legend>
+            <label><input type="radio" name="party" value="D"><span>Democrat</span></label>
+            <label><input type="radio" name="party" value="R"><span>Republican</span></label>
+          </fieldset>
+          <p class="ev-text" id="ev-text">He drove up in a 2011 sedan with 240,000 miles on it to hand-deliver a grocery receipt. He laminated it. “I was good at math my whole life. Still am. That’s my problem. All I want is my check to buy what it bought in ’27.”</p>
         </div>
+        <ol class="choices" id="choices" aria-label="Your answer">
+          <li class="picked"><span class="ans">Give seniors an emergency cost-of-living raise.</span><p class="back">“Thank you. Now do it every quarter. I’m kidding. I’m not kidding.”</p></li>
+          <li><span class="ans">Promise inflation will fall. Be patient.</span></li>
+          <li><span class="ans">Blame corporate greed. Name names.</span></li>
+        </ol>
+        <ul class="faces" id="faces" aria-label="The nine groups of voters">
+          <li style="--i:0"><i></i><b>Working Class</b><em></em></li>
+          <li style="--i:1" class="down"><i></i><b>Young Progressives</b><em>▼ unhappy</em></li>
+          <li style="--i:2" class="up"><i></i><b>Retirees</b><em>▲ loves it</em></li>
+          <li style="--i:3"><i></i><b>Small Business</b><em></em></li>
+          <li style="--i:4"><i></i><b>The Wealthy</b><em></em></li>
+          <li style="--i:5"><i></i><b>Public Sector</b><em></em></li>
+          <li style="--i:6"><i></i><b>Suburban Middle Class</b><em></em></li>
+          <li style="--i:7"><i></i><b>New Americans</b><em></em></li>
+          <li style="--i:8"><i></i><b>Faith &amp; Family</b><em></em></li>
+        </ul>
+        <div class="ev-foot">
+          <p id="hint">You see who wins and who loses before you answer. It doesn’t help as much as you would think.</p>
+          <div class="echo" id="echo" hidden>
+            <p class="enn"><b>ENN</b><span id="enn"></span></p>
+            <p class="chirp"><b id="ch-name"></b> <i id="ch-at"></i><span id="ch-text"></span></p>
+          </div>
+          <button type="button" class="brass-btn small" id="next" hidden>Next visitor</button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="chapter senate" id="senate" aria-labelledby="h-senate">
+  <div class="slip-col"><div class="onpaper">
+    <p class="slip-no">The Senate, late</p>
+    <h3 class="big">One law</h3>
+    <p class="note" id="lawnote">Four lines. You wrote one of them.</p>
+    <ol class="riders" id="riders">
+      <li>A tax cut for everyone</li>
+      <li class="rider">and one bridge at Burnt Hollow, West Virginia</li>
+      <li class="rider">and steel from the Mahoning Valley, by name</li>
+      <li class="rider">and thirty years of water for Arizona</li>
+    </ol>
+    <div id="law-result">
+      <p class="stamp" id="votestamp" data-w="Under control">Passed</p>
+      <p class="verdict" id="votetext">Passed 50 to 50. The Vice President breaks the tie. You asked for one thing and signed for four. You also owe Senator Haskett a pie.</p>
+    </div>
+  </div></div>
+
+  <div class="scene">
+    <h2 class="caps" id="h-senate"><span>You have forty-seven votes.</span> <span>You need fifty.</span></h2>
+    <div class="whip">
+      <div class="count">
+        <svg id="seats" viewBox="0 0 640 336" aria-hidden="true"><circle cx="20.2" cy="306.2" r="8" class="aye"/><circle cx="64.3" cy="305.4" r="8" class="aye"/><circle cx="108.3" cy="306.1" r="8" class="aye"/><circle cx="22.1" cy="282.7" r="8" class="aye"/><circle cx="66.8" cy="280.4" r="8" class="aye"/><circle cx="111.0" cy="282.5" r="8" class="aye"/><circle cx="25.8" cy="259.5" r="8" class="aye"/><circle cx="71.7" cy="255.8" r="8" class="aye"/><circle cx="31.3" cy="236.6" r="8" class="aye"/><circle cx="116.3" cy="259.3" r="8" class="aye"/><circle cx="79.0" cy="231.8" r="8" class="aye"/><circle cx="38.5" cy="214.2" r="8" class="aye"/><circle cx="124.1" cy="236.9" r="8" class="aye"/><circle cx="47.6" cy="192.4" r="8" class="aye"/><circle cx="88.6" cy="208.5" r="8" class="aye"/><circle cx="134.5" cy="215.5" r="8" class="aye"/><circle cx="58.3" cy="171.4" r="8" class="aye"/><circle cx="100.4" cy="186.4" r="8" class="aye"/><circle cx="70.6" cy="151.3" r="8" class="aye"/><circle cx="147.1" cy="195.3" r="8" class="aye"/><circle cx="114.4" cy="165.5" r="8" class="aye"/><circle cx="84.4" cy="132.3" r="8" class="aye"/><circle cx="161.9" cy="176.7" r="8" class="aye"/><circle cx="130.3" cy="146.1" r="8" class="aye"/><circle cx="99.7" cy="114.4" r="8" class="aye"/><circle cx="116.4" cy="97.7" r="8" class="aye"/><circle cx="148.1" cy="128.3" r="8" class="aye"/><circle cx="178.7" cy="159.9" r="8" class="aye"/><circle cx="134.3" cy="82.4" r="8" class="aye"/><circle cx="167.5" cy="112.4" r="8" class="aye"/><circle cx="197.3" cy="145.1" r="8" class="aye"/><circle cx="153.3" cy="68.6" r="8" class="aye"/><circle cx="188.4" cy="98.4" r="8" class="aye"/><circle cx="173.4" cy="56.3" r="8" class="aye"/><circle cx="217.5" cy="132.5" r="8" class="aye"/><circle cx="210.5" cy="86.6" r="8" class="aye"/><circle cx="194.4" cy="45.6" r="8" class="aye"/><circle cx="238.9" cy="122.1" r="8" class="aye"/><circle cx="216.2" cy="36.5" r="8" class="aye"/><circle cx="233.8" cy="77.0" r="8" class="aye"/><circle cx="261.3" cy="114.3" r="8" class="aye"/><circle cx="238.6" cy="29.3" r="8" class="aye"/><circle cx="257.8" cy="69.7" r="8" class="aye"/><circle cx="261.5" cy="23.8" r="8" class="aye"/><circle cx="284.5" cy="109.0" r="8" class="aye"/><circle cx="282.4" cy="64.8" r="8" class="aye"/><circle cx="284.7" cy="20.1" r="8" class="aye"/><circle cx="308.1" cy="106.3" r="8" class="aye"/><circle cx="307.4" cy="62.3" r="8" class="aye"/><circle cx="308.2" cy="18.2" r="8" class="aye"/><circle cx="331.8" cy="18.2" r="8"/><circle cx="332.6" cy="62.3" r="8"/><circle cx="331.9" cy="106.3" r="8"/><circle cx="355.3" cy="20.1" r="8"/><circle cx="357.6" cy="64.8" r="8"/><circle cx="355.5" cy="109.0" r="8"/><circle cx="378.5" cy="23.8" r="8"/><circle cx="382.2" cy="69.7" r="8"/><circle cx="401.4" cy="29.3" r="8"/><circle cx="378.7" cy="114.3" r="8"/><circle cx="406.2" cy="77.0" r="8"/><circle cx="423.8" cy="36.5" r="8"/><circle cx="401.1" cy="122.1" r="8"/><circle cx="445.6" cy="45.6" r="8"/><circle cx="429.5" cy="86.6" r="8"/><circle cx="422.5" cy="132.5" r="8"/><circle cx="466.6" cy="56.3" r="8"/><circle cx="451.6" cy="98.4" r="8"/><circle cx="486.7" cy="68.6" r="8"/><circle cx="442.7" cy="145.1" r="8"/><circle cx="472.5" cy="112.4" r="8"/><circle cx="505.7" cy="82.4" r="8"/><circle cx="461.3" cy="159.9" r="8"/><circle cx="491.9" cy="128.3" r="8"/><circle cx="523.6" cy="97.7" r="8"/><circle cx="540.3" cy="114.4" r="8"/><circle cx="509.7" cy="146.1" r="8"/><circle cx="478.1" cy="176.7" r="8"/><circle cx="555.6" cy="132.3" r="8"/><circle cx="525.6" cy="165.5" r="8"/><circle cx="492.9" cy="195.3" r="8"/><circle cx="569.4" cy="151.3" r="8"/><circle cx="539.6" cy="186.4" r="8"/><circle cx="581.7" cy="171.4" r="8"/><circle cx="505.5" cy="215.5" r="8"/><circle cx="551.4" cy="208.5" r="8"/><circle cx="592.4" cy="192.4" r="8"/><circle cx="515.9" cy="236.9" r="8"/><circle cx="601.5" cy="214.2" r="8"/><circle cx="561.0" cy="231.8" r="8"/><circle cx="523.7" cy="259.3" r="8"/><circle cx="608.7" cy="236.6" r="8"/><circle cx="568.3" cy="255.8" r="8"/><circle cx="614.2" cy="259.5" r="8"/><circle cx="529.0" cy="282.5" r="8"/><circle cx="573.2" cy="280.4" r="8"/><circle cx="617.9" cy="282.7" r="8"/><circle cx="531.7" cy="306.1" r="8"/><circle cx="575.7" cy="305.4" r="8"/><circle cx="619.8" cy="306.2" r="8"/></svg>
+        <p class="tally"><strong id="yes">50</strong> <span>of the 50 you need</span></p>
+        <button type="button" class="brass-btn js-only" id="vote">Call the vote</button>
+        <p class="score js-only" id="score" hidden></p>
+        <p class="fine2">In the game they can still say no.</p>
       </div>
-      <div class="front-foot"><p>Each one plays out across your term, and how it ends depends on what you did when it started.</p><a class="btn btn--gold" href="https://store.steampowered.com/app/5774950/Promise_Everything/" target="_blank" rel="noopener"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Wishlist on Steam</span></a></div>
-    </div>
-  </section>
-
-  <section class="chapter right" id="trail">
-    <div class="plate" style="background-image:url(img/rally_georgia.jpg)"></div>
-    <div class="copy">
-      <h2 class="head">Out on the trail</h2>
-      <p>Fly into the swing states. A local speaker fires up the crowd and shouts you onto the stage, then it is your speech: pick what that state wants to hear, and keep going when the heckler starts.</p>
-      <p>The next morning, cable news, social media and the papers tell you how it went.</p>
-    </div>
-  </section>
-
-  <section class="strip-band" id="strip">
-    <div class="wrap strip-head"><h2 class="head">Then they come for you</h2><a class="btn" href="https://store.steampowered.com/app/5774950/Promise_Everything/" target="_blank" rel="noopener"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Wishlist on Steam</span></a></div>
-    <div class="strip">
-      <figure><img src="img/debate.jpg" width="1200" height="675" alt="A live debate with the rival" loading="lazy"><figcaption>The live debate</figcaption></figure>
-      <figure><img src="img/situation_room.jpg" width="1200" height="675" alt="The Situation Room at 3 a.m." loading="lazy"><figcaption>The 3 a.m. call</figcaption></figure>
-      <figure><img src="img/state_of_the_union.jpg" width="1200" height="675" alt="The State of the Union" loading="lazy"><figcaption>The State of the Union</figcaption></figure>
-      <figure><img src="img/enn.jpg" width="1200" height="675" alt="Breaking news on ENN" loading="lazy"><figcaption>The morning after</figcaption></figure>
-    </div>
-  </section>
-
-  <section class="chapter" id="house">
-    <div class="plate" style="background-image:url(img/gift_gallery.jpg)"></div>
-    <div class="copy">
-      <h2 class="head">Walk the White House</h2>
-      <p>When the day is done, step out of the Oval Office and walk the house yourself: the Cross Hall, the East Room, the Blue Room, the Rose Garden and the new East Wing ballroom. Wander alone, or show a group of visitors around.</p>
-      <p>Downstairs, the Gift Gallery keeps every present foreign governments send you, in glass cases, with the card that came with it.</p>
-    </div>
-  </section>
-
-  <section class="civics" id="civics">
-    <div class="wrap">
-      <div>
-        <span class="on-steam" style="color:#1f3a52"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>Free on Steam</span>
-        <h2 class="head" style="margin-top:16px">The Civics Library</h2>
-        <p>How does a bill really become law? What can a President actually do? Plain-English answers on how the U.S. government works, and a practice test for the citizenship civics exam.</p>
-        <p>It is the reading room inside the game, and the free demo opens it on its own.</p>
-        <div class="cta-row"><a class="btn btn--navy" href="https://store.steampowered.com/app/5776540/" target="_blank" rel="noopener"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Play the free demo</span></a></div>
+      <div class="calls">
+        <p class="calls-h">Three senators picked up the phone. Each of them wants something, and it goes in the bill.</p>
+        <ol class="senators" id="senators">
+          <li data-s="haskett"><h3>Sen. Earl Haskett</h3><p class="seat">Democrat, West Virginia</p><blockquote>“Burnt Hollow needs its bridge. The hospital in Logan needs a roof that don’t drip on the babies. One of ’em. Both’d be nicer.”</blockquote></li>
+          <li data-s="pawlak"><h3>Sen. Dale Pawlak</h3><p class="seat">Republican, Ohio</p><blockquote>“Federal contracts for American steel. Put ‘Mahoning Valley’ in the bill by name and I’ll hug you on the Senate floor.”</blockquote></li>
+          <li data-s="ocampo"><h3>Sen. Gabriela Ocampo</h3><p class="seat">Democrat, Arizona</p><blockquote>“Water. Arizona needs a Colorado River deal that holds thirty years. Everything else is decoration.”</blockquote></li>
+        </ol>
       </div>
-      <div class="shots"><img src="img/civics_shelf.jpg" width="1200" height="675" alt="The Civics Library shelf" loading="lazy"><img src="img/civics_test.jpg" width="1200" height="675" alt="The citizenship practice test" loading="lazy"></div>
     </div>
-  </section>
+    <figure class="laws">
+      <picture>
+        <source media="(max-width:600px)" type="image/avif" srcset="img/laws-card-544.avif" width="544" height="412">
+        <source media="(max-width:600px)" srcset="img/laws-card-544.jpg" width="544" height="412">
+        <source type="image/avif" srcset="img/laws-1100.avif 1100w, img/laws-1698.avif 1698w" sizes="(max-width:900px) 94vw, 72vw">
+        <img src="img/laws-1698.jpg" srcset="img/laws-1100.jpg 1100w, img/laws-1698.jpg 1698w" sizes="(max-width:900px) 94vw, 72vw" width="1698" height="897" loading="lazy" alt="The laws screen, open at Labor. The minimum wage is set to a proposed $20. The card says who likes it, who is unhappy, and what signing it costs: 12 political capital. A small change: you sign it yourself, no vote needed.">
+      </picture>
+      <figcaption>Small changes you sign yourself. Big ones need the Senate.</figcaption>
+    </figure>
+  </div>
+</section>
 
-  <section class="chapter finale" id="finale">
-    <div class="plate" style="background-image:url(img/hero_pan.jpg)"></div>
-    <div class="copy">
-      <h2 class="head">Your term starts on Steam.</h2>
-      <a class="btn btn--big btn--gold pulse" href="https://store.steampowered.com/app/5774950/Promise_Everything/" target="_blank" rel="noopener"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg><span>Wishlist on Steam</span></a>
-      <div><span class="on-steam"><svg class="steam-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>Wishlist now and Steam tells you the day it launches</span></div>
+<section class="chapter press" id="press" aria-labelledby="h-press">
+  <div class="slip-col"><div class="onpaper">
+    <p class="slip-no">Press room, next morning</p>
+    <h3 class="big">On file</h3>
+    <h4>Your promises</h4>
+    <ul class="lines" id="onfile"><li><span>Public option</span></li><li><span>Across-the-board tax cut</span></li><li><span>$250 a month per child</span></li><li><span>School vouchers for all</span></li><li><span>Public housing build-out</span></li><li><span>Border surge</span></li><li><span>Corporate tax, 28%</span></li><li><span>10% tariff on imports</span></li></ul>
+    <div id="ontape" hidden>
+      <h4>Answers on tape</h4>
+      <ul class="lines" id="tapeline"></ul>
     </div>
-  </section>
+  </div></div>
+
+  <div class="scene">
+    <h2 class="brass" id="h-press"><picture>
+      <source type="image/avif" srcset="img/brass-wrote-760.avif 760w, img/brass-wrote-1500.avif 1500w" sizes="(max-width:900px) 100vw, 42vw">
+      <img src="img/brass-wrote-1500.jpg" srcset="img/brass-wrote-760.jpg 760w, img/brass-wrote-1500.jpg 1500w" sizes="(max-width:900px) 100vw, 42vw" width="1500" height="696" loading="lazy" alt="They wrote it down.">
+    </picture></h2>
+    <div class="ask">
+      <blockquote>“Right now it’s a field with a gold-plated shovel stuck in it. Is that plant coming or not?”</blockquote>
+      <p class="ask-who">Doug Pruitt, Channel 7 Toledo</p>
+      <ol class="choices tones" id="tones" aria-label="Your answer to the press">
+        <li><span class="ans"><small>Straight answer</small> “I don’t know. Preston Vale makes those calls from Singapore, and I can’t make them for him.”</span><p class="back">Doug thanks you and emails Singapore for comment.</p></li>
+        <li><span class="ans"><small>Spin it</small> “Look, that shovel’s a symbol of commitment. Ground was broken, and it stays broken.”</span><p class="back">Doug mentions the grass has grown back over it.</p></li>
+        <li><span class="ans"><small>Dodge it</small> “Commerce is in regular contact with Valecorp.”</span><p class="back">Doug notes Commerce and Valecorp use the same lobbyist.</p></li>
+        <li><span class="ans"><small>Hit back</small> “Valecorp took the photo op and the tax break. If the plant’s not coming, the money goes back.”</span><p class="back">Preston Vale posts a sunset photo with no caption.</p></li>
+      </ol>
+    </div>
+    <figure class="plate debate">
+      <picture>
+        <source type="image/avif" srcset="img/debate-780.avif 780w, img/debate-1200.avif 1200w, img/debate-1920.avif 1920w" sizes="(max-width:900px) 100vw, 76vw">
+        <img src="img/debate-1920.jpg" srcset="img/debate-780.jpg 780w, img/debate-1200.jpg 1200w, img/debate-1920.jpg 1920w" sizes="(max-width:900px) 100vw, 76vw" width="1920" height="1080" loading="lazy" alt="The live debate on ENN. President Callahan, Republican, at 48 percent. Senator Vera Kallio, Democrat, at 52. An ENN fact check reads half true. Three answers to choose from, and a clock running down.">
+      </picture>
+      <figcaption>The debate. ENN checks the facts while your clock runs.</figcaption>
+    </figure>
+  </div>
+</section>
+</div>
+
+<section class="lawn" id="house" aria-labelledby="h-house">
+  <div class="view">
+    <picture>
+      <source media="(max-width:700px)" type="image/avif" srcset="img/lawn-tall.avif" width="780" height="1290">
+      <source media="(max-width:700px)" srcset="img/lawn-tall.jpg" width="780" height="1290">
+      <source type="image/avif" srcset="img/lawn-m1280.avif 1280w, img/lawn.avif 1920w" sizes="100vw">
+      <img src="img/lawn.jpg" width="1920" height="1296" loading="lazy" alt="The White House from the South Lawn at dusk, snow on the grass, lamps on behind the windows.">
+    </picture>
+    <div class="space"><h2 class="ground" id="h-house"><span class="row w1" data-t="Then you">Then you</span> <span class="row w2" data-t="walk home.">walk home.</span></h2></div>
+  </div>
+  <div class="lawn-words">
+    <p class="lead">The White House is open at night. Go where you like, at your own pace, and talk to the people you meet.</p>
+    <blockquote><p>“A dark room looks shut. A room with one lamp looks as if somebody is coming back to it.”</p><footer>The usher, on why he leaves one lamp on</footer></blockquote>
+  </div>
+</section>
+
+<section class="gallery" aria-labelledby="h-gallery">
+  <figure>
+    <picture>
+      <source type="image/avif" srcset="img/gallery-960.avif 960w, img/gallery-1600.avif 1600w" sizes="(max-width:1000px) 100vw, 72vw">
+      <img src="img/gallery-1600.jpg" srcset="img/gallery-960.jpg 960w, img/gallery-1600.jpg 1600w" sizes="(max-width:1000px) 100vw, 72vw" width="1600" height="900" loading="lazy" alt="The Gift Gallery. The President, seen from behind, stands in front of a wall of lit glass cases full of presents. A rocking chair stands on a plinth to his left.">
+    </picture>
+  </figure>
+  <div class="cards">
+    <h3 id="h-gallery">The Gift Gallery</h3>
+    <p>Presents from other governments, with the card that came along.</p>
+    <dl>
+      <div><dt>A maple rocking chair</dt><dd>Made in a Quebec woodshop from a single sugar maple, the kind that also gave the syrup.</dd></div>
+      <div><dt>A clockwork model of the parliament chamber</dt><dd>Every seat in brass. A key on the side sets the debate going round and round. It never reaches a vote.</dd></div>
+      <div><dt>A forty-year-old bonsai juniper</dt><dd>Shaped by three generations of one family. It needs watering. The Archives have been warned.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="trailer" id="trailer" aria-label="Trailer" hidden>
+  <a class="film" id="film" href="video/trailer.mp4" data-captions="video/trailer.vtt"><img src="video/poster.jpg" width="1920" height="1080" loading="lazy" alt="Play the trailer, 74 seconds, with captions"><span class="brass-btn" aria-hidden="true">Watch the trailer</span></a>
+</section>
+
+<section class="end" id="end" aria-labelledby="h-end">
+  <h2 class="brass" id="h-end"><picture>
+    <source type="image/avif" srcset="img/brass-owe-760.avif 760w, img/brass-owe-1500.avif 1500w" sizes="(max-width:900px) 100vw, 54vw">
+    <img src="img/brass-owe-1500.jpg" srcset="img/brass-owe-760.jpg 760w, img/brass-owe-1500.jpg 1500w" sizes="(max-width:900px) 100vw, 54vw" width="1500" height="723" loading="lazy" alt="You still owe them.">
+  </picture></h2>
+  <div class="bigslip">
+    <div class="ends">
+      <p class="slip-no">How it can end</p>
+      <dl>
+        <div><dt>Default</dt><dd>The bond market stopped answering the phone.</dd></div>
+        <div><dt>One-Term Wonder</dt><dd>Defeated at the ballot box.</dd></div>
+        <div><dt>The Caretaker</dt><dd>Two terms, zero revolutions.</dd></div>
+        <div><dt>Paradise on Credit</dt><dd>Two terms survived. Your successor’s first briefing is titled “The Bill.”</dd></div>
+        <div><dt>Tax Cuts on Credit</dt><dd>Two terms survived.</dd></div>
+        <div><dt>Lame Duck</dt><dd>Two terms, limping.</dd></div>
+      </dl>
+      <p class="seventeen">17 endings.</p>
+    </div>
+    <div class="settle">
+      <p class="slip-no">Your account</p>
+      <p class="sum"><span class="sum-l" id="owe-l">You promised, every year</span> <strong id="owe">$1.8 trillion</strong></p>
+      <div class="signed js-only"><i aria-hidden="true">X</i><canvas id="ink2" aria-hidden="true"></canvas><p id="signed-l">Not signed. It counts anyway.</p></div>
+      <a class="steam huge" href="https://store.steampowered.com/app/5774950/Promise_Everything/"><span>Out now on</span> <img src="img/steam-logo.svg" width="255" height="78" alt="Steam"></a>
+      <p class="for">For Windows PC. Single-player. Made by one person.</p>
+    </div>
+  </div>
+</section>
+
+<section class="library" id="library" aria-labelledby="h-library">
+  <picture>
+    <source type="image/avif" srcset="img/shelf-700.avif 700w, img/shelf-1100.avif 1100w, img/shelf-1680.avif 1680w" sizes="(max-width:900px) 100vw, 62vw">
+    <img src="img/shelf-1100.jpg" srcset="img/shelf-700.jpg 700w, img/shelf-1100.jpg 1100w" sizes="(max-width:900px) 100vw, 62vw" width="1100" height="498" loading="lazy" alt="A wooden shelf with the volumes of the Civics Library: Foundations, Congress, the Presidency, the Courts, Rights and Liberties, and a study guide for the citizenship test.">
+  </picture>
+  <div class="libslip">
+    <h2 id="h-library">The Civics Library</h2>
+    <p>Free. How the US government works, with a practice test for the citizenship exam. No presidency in it.</p>
+    <a class="steam" href="https://store.steampowered.com/app/5776540/"><span>Free on</span> <img src="img/steam-logo.svg" width="255" height="78" alt="Steam"></a>
+  </div>
+</section>
 </main>
 
-<footer>
-  <img src="img/logo.png" alt="Promise Everything">
+<footer class="foot">
+  <p><a href="press/">Press: facts, pictures, logo</a> <a href="https://steamcommunity.com/app/5774950/discussions/">Talk to the maker on Steam</a></p>
   <p>© 2026 Valtr0n Games. Every person and outlet in the game is fictional. Steam and the Steam logo are trademarks of Valve Corporation.</p>
 </footer>
 
-<script>
-(function(){
-  'use strict';
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var corner = document.getElementById('corner');
-  var movers = [].slice.call(document.querySelectorAll('.chapter, .strip-band'));
-  var strip = document.querySelector('.strip');
-  function frame(){
-    var vh = window.innerHeight;
-    corner.classList.toggle('show', window.scrollY > vh * 0.35);
-    if (reduced) return;
-    movers.forEach(function(el){
-      var r = el.getBoundingClientRect();
-      if (r.bottom < -vh || r.top > vh * 2) return;
-      var p = el.id === 'top' ? Math.min(1, Math.max(0, -r.top / r.height)) : Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-      var target = el.classList.contains('strip-band') ? strip : el;
-      target.style.setProperty('--p', p.toFixed(4));
-    });
-  }
-  var ticking = false;
-  window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(function(){ ticking = false; frame(); }); } }, {passive:true});
-  window.addEventListener('resize', frame);
-  frame();
-  if ('IntersectionObserver' in window && !reduced) {
-    var io = new IntersectionObserver(function(es){ es.forEach(function(e, i){ if(e.isIntersecting){ setTimeout(function(){ e.target.classList.add('in'); }, i * 120); io.unobserve(e.target); } }); }, {threshold:.2});
-    document.querySelectorAll('.story').forEach(function(s){ io.observe(s); });
-  } else { document.querySelectorAll('.story').forEach(function(s){ s.classList.add('in'); }); }
-})();
-</script>
+<div class="till js-only" id="till"><p><span id="till-last">No promises yet</span><strong id="till-total">$0</strong></p><a class="brass-btn small" href="#bill" id="till-win" aria-label="Win the election">Win</a></div>
 </body>
 </html>
