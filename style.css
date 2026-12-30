@@ -258,6 +258,15 @@ html:not(.js) .tones .back{color:#5a5348}
 .week img{width:100%;height:auto;box-shadow:0 18px 40px #000a}
 .week h2{font:600 clamp(40px,3.9vw,94px)/.95 var(--head);text-transform:uppercase}
 .week p{margin-top:clamp(14px,1.2vw,28px);font-size:clamp(17px,1.25vw,30px);line-height:1.45;color:#d9d0b8}
+.goal{padding:clamp(28px,3.4vw,84px) var(--tx) clamp(48px,5vw,120px)}
+.goal-words,.goal figure{max-width:1700px;margin:0 auto}
+.goal-words{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,3.4vw,84px);align-items:end;margin-bottom:clamp(24px,2.4vw,56px)}
+.goal h2{font:600 clamp(44px,5.1vw,112px)/.94 var(--head);text-transform:uppercase;letter-spacing:-.01em}
+.goal h2 span{display:block}
+.goal h2 span+span{color:#e2bd62}
+.goal p{font-size:clamp(17px,1.25vw,30px);line-height:1.45;color:#d9d0b8}
+.goal p+p{margin-top:clamp(10px,.8vw,20px)}
+.goal img{border-radius:clamp(8px,1vw,17px);box-shadow:0 20px 50px #000a}
 .lawn{position:relative;background:#8d9fbb;color:#0f1729;--vw:1vw;--hz:28.4vw}
 .view{position:relative;height:56vw;overflow:hidden}
 .view img{position:absolute;left:0;top:-4.8vw}
@@ -463,6 +472,9 @@ html:not(.js) .tones .back{color:#5a5348}
 
   .lawn-words{grid-template-columns:1fr;gap:22px;padding:14px 20px 44px}
   .week{grid-template-columns:1fr;padding:40px 16px 50px}
+  .goal{padding:8px 16px 54px}
+  .goal-words{grid-template-columns:1fr;gap:16px}
+  .goal h2{font-size:clamp(42px,12.4vw,90px)}
   .gallery{grid-template-columns:1fr}
   .cards{padding:26px 16px 50px}
   .end{padding:44px 12px 64px}
