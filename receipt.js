@@ -401,6 +401,17 @@
     v.appendChild(t); a.replaceWith(v); v.focus(); v.play();
   });
 
+  /* ---------- the leaderboard: hidden until there is somebody on it. Names are players' own words: text only ---------- */
+  fetch($('#leaderboard').dataset.src).then(function (r) { return r.ok ? r.json() : { top: [] }; }).then(function (d) {
+    d.top.slice(0, 10).forEach(function (p) {
+      var li = el('li'), name = el('b', p.name, /[^ -~]/.test(p.name) ? 'sys' : undefined);
+      name.dir = 'auto'; name.title = p.name;
+      li.append(el('span', p.place), name, el('small', p.difficulty), el('strong', p.score));
+      $('#best').appendChild(li);
+    });
+    $('#leaderboard').hidden = !d.top.length;
+  }).catch(function () {});
+
   /* ---------- the paper hangs until its last line has been on screen, above the Steam button ---------- */
   function stick() { var foot = 26 + $('.fixed').offsetHeight; $$('.onpaper').forEach(function (n) { n.style.setProperty('--st', Math.min(0, innerHeight - n.offsetHeight - foot) + 'px'); }); }
   var rz;
