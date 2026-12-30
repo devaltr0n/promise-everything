@@ -1,0 +1,21 @@
+# .github/workflows/scores.yml in the website's repository. Once an hour: read the public Steam board, put scores.json
+# on the branch "scores" (one commit, replaced every time). The site reads it from there; the site itself is not rebuilt.
+name: Leaderboard
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  scores:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scores/fetch_scores.py /tmp/scores.json
+      - run: |
+          mkdir /tmp/s && cp /tmp/scores.json /tmp/s/ && cd /tmp/s
+          git init -q -b scores
+          git -c user.name=scores -c user.email=scores@users.noreply.github.com add scores.json
+          git -c user.name=scores -c user.email=scores@users.noreply.github.com commit -q -m "Scores"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" scores
